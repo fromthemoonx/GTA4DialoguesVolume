@@ -13,7 +13,6 @@ In the original game the SFX slider also lowers the voices.
 - Dialogue at 10 sounds as it did in the original game with SFX at 10.
 
 Cutscenes change as a whole, with their music and effects. Set `Cutscenes=0` to leave them on the SFX slider.
-Tested in GTA IV. The Lost and Damned and The Ballad of Gay Tony have not been tested yet.
 
 ## Install
 
