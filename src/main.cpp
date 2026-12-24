@@ -155,7 +155,7 @@ struct Screen
 static_assert(sizeof(Screen) == 0x18);
 
 constexpr int kScreenCount = 73;
-constexpr int kPreference = 0x9F; // PREF_GANG: the game names it but never uses it
+constexpr int kPreference = 0x1C; // PREF_BASS: the game names it, but no code or menu row uses it
 
 constexpr size_t kCategoryCount = 0x48; // in the audio controller
 constexpr size_t kCategoryTable = 0x4C; // null until the categories are loaded
