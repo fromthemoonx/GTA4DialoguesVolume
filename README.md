@@ -3,6 +3,8 @@
 Adds a dialogue volume slider to the Audio menu of **GTA IV: The Complete Edition**.
 In the original game the SFX slider also lowers the voices.
 
+![The Dialogue Level slider in the Audio menu](images/audio-menu.jpg)
+
 | Slider | What it changes |
 | --- | --- |
 | SFX Level | Effects only: cars, weapons, ambience |
