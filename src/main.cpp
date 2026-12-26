@@ -1,5 +1,5 @@
 // GTA4DialoguesVolume - adds a dialogue volume slider to the Audio menu of GTA IV.
-// Target: GTA IV: The Complete Edition 1.2.0.x (32-bit .asi plugin).
+// Target: GTA IV 1.0.4.0, 1.0.7.0 and 1.0.8.0, and The Complete Edition 1.2.0.x (32-bit .asi plugin).
 // SPDX-License-Identifier: GPL-3.0-only
 
 #define WIN32_LEAN_AND_MEAN
@@ -193,7 +193,9 @@ SetSfxGain g_setSfxGain;
 ResolveCategories g_resolveCategories;
 FillMenu g_fillMenu;
 MixVoice g_mixVoice;
-AppendOption g_appendOption;
+AppendOption g_appendOption; // null in the old versions
+void* g_appendOptionOld;
+void* g_loadOptionsOld;
 int* g_currentScreen;
 Screen* g_screens;
 int* g_preferences;
@@ -291,12 +293,26 @@ Option* FindSlider(OptionArray& options)
     return nullptr;
 }
 
+void Append(OptionArray* array)
+{
+    if (g_appendOption)
+    {
+        g_appendOption(array, 0);
+        return;
+    }
+    __asm
+    {
+        mov esi, array // the old versions take it in this register
+        call g_appendOptionOld
+    }
+}
+
 // Adds the slider after the music one, as a copy of the SFX one. The pages are read again when the episode changes.
 void AddSlider(OptionArray& options)
 {
     if (!FindOption(options, "MO_SFX") || FindSlider(options))
         return;
-    g_appendOption(&options, 0); // may move the array
+    Append(&options); // may move the array
 
     Option slider = *FindOption(options, "MO_SFX");
     memcpy(slider.label, g_label, sizeof(slider.label)); // the menu shows a name it has no text for as it is
@@ -347,14 +363,114 @@ int __cdecl OnFillMenu(int menu)
     return g_fillMenu(menu);
 }
 
+void __cdecl OnOptionsLoaded(Screen* screen) { AddSlider(screen->options); }
+
+// The old versions have no function that fills every page, so the slider is added when the game reads the menu file.
+// The function that reads a page takes the page in ecx and the rest on the stack, which the caller cleans up.
+__declspec(naked) void OnLoadOptionsOld()
+{
+    __asm
+    {
+        push ecx
+        push dword ptr [esp + 8]
+        call g_loadOptionsOld
+        add esp, 4
+        xchg eax, [esp] // the page in eax, the result in its place
+        pushad
+        push eax
+        call OnOptionsLoaded
+        add esp, 4
+        popad
+        pop eax
+        ret
+    }
+}
+
+// In the old versions: keeps the preference at our value until the page is opened, and takes it from there while it is.
+void SyncSliderOld()
+{
+    Screen* screen = CurrentScreen();
+    if (screen && FindSlider(screen->options))
+    {
+        g_shownScreen = *g_currentScreen;
+        ReadSlider();
+    }
+    else
+        g_preferences[kPreference] = g_volume;
+}
+
 void __fastcall OnAudioFrame(void* categories)
 {
-    ReadSlider();
+    if (g_loadOptionsOld)
+        SyncSliderOld();
+    else
+        ReadSlider();
     FindDialogueCategories();
     g_resolveCategories(categories);
 }
 
 // ---------------------------------------------------------------- install
+
+std::vector<uint8_t*> FindCalls(const uint8_t* function)
+{
+    std::vector<uint8_t*> found;
+    for (uint8_t* at : FindPattern("E8 ? ? ? ?"))
+        if (JumpTarget(at) == function)
+            found.push_back(at);
+    return found;
+}
+
+// 1.0.4.0, 1.0.7.0 and 1.0.8.0
+bool InstallOld()
+{
+    auto category = FindPattern("A1 ? ? ? ? 50 B9 ? ? ? ? E8 ? ? ? ? 85 C0 74 ? 8B C8 E8");
+    auto sfx = FindPattern("56 8B F1 6A 07 8D 8E AC 00 00 00 E8 ? ? ? ? 85 C0 74 ? D9 44 24 08");
+    auto resolve = FindPattern("A1 ? ? ? ? 85 C0 74 ? 0F B7 49 62 51 8B C8 E8");
+    auto append = FindPattern("0F B7 46 06 66 39 46 04 0F 85 ? ? ? ? 83 C0 10 66 89 46 06 64 8B 0D 2C 00 00 00 8B 11 8B 4A 08 8B 11 0F B7 C0 6B C0 16");
+    auto load = FindPattern("83 EC 20 A1 ? ? ? ? 33 C4 89 44 24 1C 8B 44 24 24 53 55 33 DB 3B C3 56 57 89 4C 24 10 0F 84 ? ? ? ? 8B 68 1C");
+    auto mix = FindPattern("C0 E8 06 88 8C 24 36 01 00 00 8B 0D ? ? ? ? 52 88 84 24 3B 01 00 00 E8 ? ? ? ? 80 7C 24 13 00");
+    auto steps = FindPattern("8B 44 24 04 8B 04 85 ? ? ? ? 85 C0 7F 05 B8 01 00 00 00 C3");
+
+    // The page shown, the pages and the preferences: 1.0.7.0 and 1.0.8.0 use them in other places than 1.0.4.0
+    int screenAt = 4, countAt = 17, preferencesAt = 5;
+    auto screens = FindPattern("83 EC 40 A1 ? ? ? ? 53 8D 04 40 55 0F B7 2C C5 ? ? ? ? 33 C9 8B C5 BA 84 00 00 00");
+    auto preferences = FindPattern("F3 0F 2A 0C 85 ? ? ? ? F3 0F 59 C1");
+    if (screens.empty())
+    {
+        screenAt = 2, countAt = 13, preferencesAt = 7;
+        screens = FindPattern("8B 0D ? ? ? ? 8D 0C 49 0F B7 0C CD ? ? ? ? 0F B7 F1 3B D6");
+        preferences = FindPattern("0F BF 49 12 8B 0C 8D ? ? ? ?");
+    }
+
+    auto sfxCalls = sfx.size() == 1 ? FindCalls(sfx[0]) : sfx;
+    auto resolveCalls = resolve.size() == 1 ? FindCalls(resolve[0]) : resolve;
+    auto loadCalls = load.size() == 1 ? FindCalls(load[0]) : load;
+
+    Log("Found (old version): category %zu, sfx %zu/%zu, resolve %zu/%zu, menu %zu/%zu, append %zu, mix %zu, steps %zu, screens %zu, preferences %zu",
+        category.size(), sfx.size(), sfxCalls.size(), resolve.size(), resolveCalls.size(), load.size(), loadCalls.size(),
+        append.size(), mix.size(), steps.size(), screens.size(), preferences.size());
+    if (category.size() != 1 || sfxCalls.size() != 1 || resolveCalls.size() != 1 || loadCalls.size() != 1 || append.size() != 1 ||
+        mix.size() != 1 || steps.size() != 1 || screens.size() != 1 || preferences.size() != 1)
+        return false;
+
+    g_audio = Read<uint8_t*>(category[0] + 7);
+    g_getCategory = reinterpret_cast<GetCategory>(JumpTarget(category[0] + 11));
+    g_resolveCategories = reinterpret_cast<ResolveCategories>(resolve[0]);
+    g_setSfxGain = reinterpret_cast<SetSfxGain>(sfx[0]);
+    g_currentScreen = Read<int*>(screens[0] + screenAt);
+    g_screens = reinterpret_cast<Screen*>(Read<uint8_t*>(screens[0] + countAt) - offsetof(Screen, options) - offsetof(OptionArray, count));
+    g_appendOptionOld = append[0];
+    g_loadOptionsOld = load[0];
+    g_stepsLookup = steps[0];
+    g_preferences = Read<int*>(preferences[0] + preferencesAt);
+
+    g_mixVoice = reinterpret_cast<MixVoice>(JumpTarget(mix[0] + 24));
+    WriteJump(mix[0] + 24, 0xE8, &OnMixVoice);
+    WriteJump(sfxCalls[0], 0xE8, &OnSetSfxGain);
+    WriteJump(resolveCalls[0], 0xE8, &OnAudioFrame);
+    WriteJump(loadCalls[0], 0xE8, &OnLoadOptionsOld);
+    return true;
+}
 
 bool Install()
 {
@@ -419,7 +535,7 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, void*)
 
         g_game = GetModuleHandleA(nullptr);
         LoadSettings();
-        Log(Install() ? "Ready" : "This game version is not supported: the plugin stays off");
+        Log(Install() || InstallOld() ? "Ready" : "This game version is not supported: the plugin stays off");
     }
     return TRUE;
 }

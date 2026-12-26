@@ -16,16 +16,20 @@ Cutscenes change as a whole, with their music and effects. Set `Cutscenes=0` to 
 
 ## Install
 
-Made for game version **1.2.0.59**, the latest version of The Complete Edition as of December 2026. It came out in early
-2023 and is the one Steam installs today (build 14009960, live since 11 June 2024).
+| Game version | Download |
+| --- | --- |
+| 1.2.0.59, the one Steam installs today | [Latest release](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/latest) |
+| 1.0.8.0 | [v1.1.0 for 1.0.8.0](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/tag/v1.1.0-gta-1.0.8.0) |
+| 1.0.7.0 | [v1.1.0 for 1.0.7.0](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/tag/v1.1.0-gta-1.0.7.0) |
+| 1.0.4.0 | [v1.1.0 for 1.0.4.0](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/tag/v1.1.0-gta-1.0.4.0) |
 
 To check yours, right-click `GTAIV.exe` > Properties > Details > File version. On a version it does not recognise, the plugin
-stays off. Older versions, such as a game downgraded to 1.0.8.0 or 1.0.7.0, are not supported.
+stays off.
 
 1. Install an ASI loader, such as [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
    [FusionFix](https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix) already includes it.
-2. Download the zip from [Releases](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/latest) and extract it into
-   the folder that has `GTAIV.exe`. Or copy the two files from [`plugins`](plugins) into the game's `plugins` folder.
+2. Download the zip for your game version and extract it into the folder that has `GTAIV.exe`.
+   On 1.2.0.59 you can also copy the two files from [`plugins`](plugins) into the game's `plugins` folder.
 
 To uninstall, delete the `GTA4DialoguesVolume` files from `plugins`.
 
