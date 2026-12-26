@@ -1,5 +1,5 @@
 // GTA4DialoguesVolume - adds a dialogue volume slider to the Audio menu of GTA IV.
-// Target: GTA IV 1.0.4.0, 1.0.7.0 and 1.0.8.0, and The Complete Edition 1.2.0.x (32-bit .asi plugin).
+// Target: GTA IV 1.0.7.0 and 1.0.8.0, and The Complete Edition 1.2.0.x (32-bit .asi plugin).
 // SPDX-License-Identifier: GPL-3.0-only
 
 #define WIN32_LEAN_AND_MEAN
