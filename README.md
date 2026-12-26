@@ -18,19 +18,15 @@ Cutscenes change as a whole, with their music and effects. Set `Cutscenes=0` to 
 
 ## Install
 
-| Game version | Download |
-| --- | --- |
-| 1.2.0.59, the one Steam installs today | [Latest release](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/latest) |
-| 1.0.8.0 | [v1.1.0 for 1.0.8.0](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/tag/v1.1.0-gta-1.0.8.0) |
-| 1.0.7.0 | [v1.1.0 for 1.0.7.0](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/tag/v1.1.0-gta-1.0.7.0) |
+Works on game versions **1.2.0.59** (the one Steam installs today), **1.0.8.0** and **1.0.7.0**, with the same download.
 
 To check yours, right-click `GTAIV.exe` > Properties > Details > File version. On a version it does not recognise, the plugin
 stays off.
 
 1. Install an ASI loader, such as [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
    [FusionFix](https://github.com/ThirteenAG/GTAIV.EFLC.FusionFix) already includes it.
-2. Download the zip for your game version and extract it into the folder that has `GTAIV.exe`.
-   On 1.2.0.59 you can also copy the two files from [`plugins`](plugins) into the game's `plugins` folder.
+2. Download the zip from [Releases](https://github.com/fromthemoonx/GTA4DialoguesVolume/releases/latest) and extract it into
+   the folder that has `GTAIV.exe`. Or copy the two files from [`plugins`](plugins) into the game's `plugins` folder.
 
 To uninstall, delete the `GTA4DialoguesVolume` files from `plugins`.
 
