@@ -33,16 +33,16 @@ To uninstall, delete the `GTA4DialoguesVolume` files from the game's `plugins` f
 Open `GTA4DialoguesVolume.ini` in the `plugins` folder to change the slider's name, leave cutscenes on the SFX slider or make
 voices louder than the game's maximum. Changes apply the next time the game starts.
 
-## If it does not work
-
-Look at `GTA4DialoguesVolume.log` in the `plugins` folder. On a game version it does not recognise, the plugin stays off.
-
 ## How it works
 
 - The game plays voices through the SFX volume, and most cannot be raised above their normal level to make up for it.
   So that volume follows the higher of the two sliders, and each sound is lowered to its own.
 - The slider is added while the game runs. No game files are changed.
 - Its value is kept in `GTA4DialoguesVolume.ini`, not in the game's settings or saves.
+
+## If it does not work
+
+Look at `GTA4DialoguesVolume.log` in the `plugins` folder and share it. On a game version it does not recognise, the plugin stays off.
 
 ## Credits
 
