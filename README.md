@@ -1,6 +1,6 @@
 # GTA4DialoguesVolume
 
-If your hearing sucks, like mine does, and you can't hear shit what the characters are saying: GTA4DialoguesVolume!
+If your hearing sucks, like mine does, and you can't hear shit what the characters are saying: well this mod is for you
 
 Adds a dialogue volume slider to the Audio menu of **GTA IV: The Complete Edition**.
 Without it, voices and effects share the SFX slider.
